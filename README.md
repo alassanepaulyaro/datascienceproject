@@ -66,3 +66,13 @@ Evaluate Model Performance
     - Experiment history (e.g. previous runs, hyperparameter tuning)
 
 By following these steps, you can evaluate the performance of your model and gain insights into how to improve it.
+
+Step 7: Training and Predictions
+
+1. After running the Python file app.py, you will see the following URL in the console: http://127.0.0.1:8080.
+2. Open the index page in your browser by navigating to the above URL.
+3. Before making predictions, you need to train the model:
+    - Visit http://127.0.0.1:8080/train to train the model.
+    - Once the training process is successful, a confirmation message will appear.
+
+4. After training, return to the index page, fill in the required information in the form, and click the Predict button to make predictions.
