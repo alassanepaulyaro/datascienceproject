@@ -1,78 +1,401 @@
-# Here's a Data Science project structure, GitHub repository, and environment
+# Wine Quality Prediction - End-to-End Data Science Project
 
-### Workflows--ML Pipeline
+A comprehensive machine learning project for predicting wine quality using regression models. This project implements a complete ML pipeline from data ingestion to model deployment with MLflow experiment tracking and a Flask web application for predictions.
 
+## Table of Contents
+
+- [Overview](#overview)
+- [Project Structure](#project-structure)
+- [ML Pipeline Workflows](#ml-pipeline-workflows)
+- [Technologies Used](#technologies-used)
+- [Installation](#installation)
+- [Usage](#usage)
+- [MLflow Integration with DagsHub](#mlflow-integration-with-dagshub)
+- [API Endpoints](#api-endpoints)
+- [Configuration](#configuration)
+- [Development Workflow](#development-workflow)
+- [Contributing](#contributing)
+
+## Overview
+
+This project predicts wine quality based on physicochemical properties using an ElasticNet regression model. The pipeline includes:
+
+- **Data Ingestion**: Automated download and extraction of wine quality dataset
+- **Data Validation**: Schema validation and data quality checks
+- **Data Transformation**: Feature engineering and preprocessing
+- **Model Training**: ElasticNet model with configurable hyperparameters
+- **Model Evaluation**: MLflow-tracked metrics and model versioning
+- **Deployment**: Flask web application for real-time predictions
+
+## Project Structure
+
+```
+datascienceproject/
+│
+├── .github/
+│   └── workflows/              # CI/CD pipeline configurations
+│
+├── artifacts/                  # Generated outputs (models, data, metrics)
+│   ├── data_ingestion/
+│   ├── data_validation/
+│   ├── data_transformation/
+│   ├── model_trainer/
+│   └── model_evaluation/
+│
+├── config/
+│   └── config.yaml            # Pipeline configuration
+│
+├── research/                  # Jupyter notebooks for experimentation
+│   ├── 1_data_ingestion.ipynb
+│   ├── 2_data_validation.ipynb
+│   ├── 3_data_transformation.ipynb
+│   ├── 4_model_trainer.ipynb
+│   ├── 5_model_evaluation.ipynb
+│   └── research.ipynb
+│
+├── src/datascience/
+│   ├── components/            # Core ML components
+│   │   ├── data_ingestion.py
+│   │   ├── data_validation.py
+│   │   ├── data_transformation.py
+│   │   ├── model_trainer.py
+│   │   └── model_evaluation.py
+│   │
+│   ├── config/                # Configuration management
+│   │   └── configuration.py
+│   │
+│   ├── constants/             # Project constants
+│   │
+│   ├── entity/                # Configuration entities
+│   │   └── config_entity.py
+│   │
+│   ├── pipeline/              # Training and prediction pipelines
+│   │   ├── data_ingestion_pipeline.py
+│   │   ├── data_validation_pipeline.py
+│   │   ├── data_transformation_pipeline.py
+│   │   ├── model_trainer_pipeline.py
+│   │   ├── model_evaluation_pipeline.py
+│   │   └── prediction_pipeline.py
+│   │
+│   ├── utils/                 # Utility functions
+│   │   └── common.py
+│   │
+│   └── __init__.py           # Logger setup
+│
+├── templates/                 # Flask HTML templates
+│   ├── index.html            # Input form for predictions
+│   └── result.html           # Prediction results page
+│
+├── app.py                     # Flask web application
+├── main.py                    # Training pipeline orchestrator
+├── params.yaml               # Model hyperparameters
+├── schema.yaml               # Data schema definition
+├── requirements.txt          # Python dependencies
+├── setup.py                  # Package setup
+├── template.py               # Project template generator
+├── Dockerfile                # Container configuration
+└── README.md                 # Project documentation
+```
+
+## ML Pipeline Workflows
+
+The project implements a modular ML pipeline with five main stages:
+
+### 1. Data Ingestion
+- Downloads wine quality dataset from remote source
+- Extracts and stores data in artifacts directory
+- **Config**: `config.yaml` → `data_ingestion`
+
+### 2. Data Validation
+- Validates dataset schema against `schema.yaml`
+- Checks column names and data types
+- Generates validation status report
+- **Config**: `config.yaml` → `data_validation`
+
+### 3. Data Transformation
+- Performs feature engineering and preprocessing
+- Splits data into training and test sets
+- Applies transformations for model compatibility
+- **Config**: `config.yaml` → `data_transformation`
+
+### 4. Model Training
+- Trains ElasticNet regression model
+- Uses hyperparameters from `params.yaml`
+- Saves trained model as joblib artifact
+- **Config**: `config.yaml` → `model_trainer`
+
+### 5. Model Evaluation
+- Evaluates model on test data
+- Tracks metrics (RMSE, MAE, R²) using MLflow
+- Logs parameters and artifacts to DagsHub
+- **Config**: `config.yaml` → `model_evaluation`
+
+## Technologies Used
+
+### Core Technologies
+- **Python 3.x**: Programming language
+- **scikit-learn**: Machine learning algorithms
+- **pandas**: Data manipulation
+- **numpy**: Numerical computing
+
+### ML Ops & Tracking
+- **MLflow**: Experiment tracking and model registry
+- **DagsHub**: Remote MLflow tracking server
+
+### Web Framework
+- **Flask**: Web application framework
+- **Flask-Cors**: Cross-origin resource sharing
+
+### Utilities
+- **PyYAML**: Configuration file parsing
+- **python-box**: Dict-like object access
+- **joblib**: Model serialization
+- **tqdm**: Progress bars
+- **ensure**: Validation utilities
+
+## Installation
+
+### Prerequisites
+- Python 3.8 or higher
+- Git
+- pip package manager
+
+### Setup Steps
+
+1. **Clone the repository**
+   ```bash
+   git clone <your-repository-url>
+   cd datascienceproject
+   ```
+
+2. **Create a virtual environment**
+   ```bash
+   python -m venv venv
+
+   # On Windows
+   venv\Scripts\activate
+
+   # On macOS/Linux
+   source venv/bin/activate
+   ```
+
+3. **Install dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. **Install the project package**
+   ```bash
+   pip install -e .
+   ```
+
+## Usage
+
+### Training the Model
+
+Run the complete ML pipeline:
+
+```bash
+python main.py
+```
+
+This executes all five pipeline stages sequentially:
 1. Data Ingestion
 2. Data Validation
-3. Data Transformation-- Feature Engineering,Data Preprocessing
-4. Model Trainer
-5. Model Evaluation- MLFLOW,Dagshub
+3. Data Transformation
+4. Model Training
+5. Model Evaluation
 
-## Workflows
+### Running the Web Application
 
-1. Update config.yaml
-2. Update schema.yaml
-3. Update params.yaml
-4. Update the entity
-5. Update the configuration manager in src config
-6. Update the components
-7. Update the pipeline 
-8. Update the main.py
+1. **Start the Flask server**
+   ```bash
+   python app.py
+   ```
 
-### Connect to DagsHub for model Evaluation
+2. **Access the application**
+   - Open your browser and navigate to: `http://127.0.0.1:8080`
 
-Here are the steps to connect your project datascienceproject from your Git repository to DagsHub:
+3. **Train the model via web interface**
+   - Visit: `http://127.0.0.1:8080/train`
+   - Wait for "Training Successful!" message
 
-Step 1: Log in to DagsHub
+4. **Make predictions**
+   - Return to: `http://127.0.0.1:8080`
+   - Fill in the wine properties:
+     - Fixed Acidity
+     - Volatile Acidity
+     - Citric Acid
+     - Residual Sugar
+     - Chlorides
+     - Free Sulfur Dioxide
+     - Total Sulfur Dioxide
+     - Density
+     - pH
+     - Sulphates
+     - Alcohol
+   - Click "Predict" to get wine quality prediction
 
-Go to https://dagshub.com and log in to your account. If you don't have an account, create one by clicking on "Sign up".
+## MLflow Integration with DagsHub
 
-Step 2: Create a new repository on DagsHub
+Track experiments and models using MLflow integrated with DagsHub.
 
-Click on the "New Repository" button and select the option to connect to a Git repository. This will create a new repository on DagsHub that is linked to your existing Git repository.
+### Setup Instructions
 
-Step 3: Link your Git repository to DagsHub
+#### Step 1: Create DagsHub Account
+- Go to [https://dagshub.com](https://dagshub.com)
+- Sign up or log in to your account
 
-Follow the prompts to link your Git repository to DagsHub. This will allow you to synchronize your code changes between the two platforms.
+#### Step 2: Create New Repository
+- Click "New Repository"
+- Select "Connect to Git repository"
+- Link your existing Git repository
 
-Step 4: Configure DagsHub settings
+#### Step 3: Get MLflow Credentials
+1. Navigate to your DagsHub repository
+2. Click "Remote" tab → "Experiments"
+3. Copy the **MLflow tracking remote URL**
+4. Click "Data" → "DVC"
+5. Copy your **access token**
 
-On the page of your DagsHub repository, click on the "Remote" tab at the top of the page. Then, click on "Experiments" and copy the MLflow tracking remote URL.
+#### Step 4: Configure Environment Variables
 
-Next, click on "Data" and select DVC. You can copy your access token from this page.
+Set the following environment variables:
 
-Step 5: connection to mlflow
+```bash
+# On Windows (PowerShell)
+$env:MLFLOW_TRACKING_URI = "<your-mlflow-tracking-url>"
+$env:MLFLOW_TRACKING_USERNAME = "<your-dagshub-username>"
+$env:MLFLOW_TRACKING_PASSWORD = "<your-dagshub-access-token>"
 
-To connect to MLflow, you will need to fill in the following information :
+# On macOS/Linux
+export MLFLOW_TRACKING_URI="<your-mlflow-tracking-url>"
+export MLFLOW_TRACKING_USERNAME="<your-dagshub-username>"
+export MLFLOW_TRACKING_PASSWORD="<your-dagshub-access-token>"
+```
 
->MLFLOW_TRACKING_URI: paste the MLflow tracking remote URL that you copied in Step 4
->MLFLOW_TRACKING_USERNAME: enter your DagsHub username
->MLFLOW_TRACKING_PASSWORD: enter your DagsHub access token (which you copied in Step 4)
+#### Step 5: Run Training with Tracking
 
-Step 6: Model Evaluation
-After running your code, follow these steps to evaluate your model:
+```bash
+python main.py
+```
 
-Evaluate Model Performance
+All metrics, parameters, and artifacts will be logged to DagsHub.
 
-1. Go to your project datascienceproject on DagsHub.
-2. Click on the "Experiments" tab.
-3. You will see information related to model evaluation, including metrics and performance metrics.
-4. To see more detailed information, click on the "Go to MLflow UI" button.
-5. This will take you to the MLflow UI, where you can view more detailed information about your model's performance, including:
+#### Step 6: View Experiment Results
 
-    - Model metrics (e.g. accuracy, precision, recall)
-    - Model parameters
-    - Model artifacts (e.g. model weights, biases)
-    - Experiment history (e.g. previous runs, hyperparameter tuning)
+1. Go to your DagsHub repository
+2. Click "Experiments" tab
+3. View tracked metrics and parameters
+4. Click "Go to MLflow UI" for detailed analysis:
+   - Model metrics (RMSE, MAE, R²)
+   - Hyperparameters (alpha, l1_ratio)
+   - Model artifacts
+   - Experiment comparison
+   - Run history
 
-By following these steps, you can evaluate the performance of your model and gain insights into how to improve it.
+## API Endpoints
 
-Step 7: Training and Predictions
+### `GET /`
+**Description**: Home page with input form for wine quality prediction
 
-1. After running the Python file app.py, you will see the following URL in the console: http://127.0.0.1:8080.
-2. Open the index page in your browser by navigating to the above URL.
-3. Before making predictions, you need to train the model:
-    - Visit http://127.0.0.1:8080/train to train the model.
-    - Once the training process is successful, a confirmation message will appear.
+**Response**: HTML form for entering wine properties
 
-4. After training, return to the index page, fill in the required information in the form, and click the Predict button to make predictions.
+---
+
+### `GET /train`
+**Description**: Triggers the complete ML training pipeline
+
+**Response**:
+- Success: `"Training Successful!"`
+- Executes all five pipeline stages
+
+---
+
+### `POST /predict`
+**Description**: Predicts wine quality based on input features
+
+**Request Body** (Form Data):
+```json
+{
+  "fixed_acidity": 7.4,
+  "volatile_acidity": 0.7,
+  "citric_acid": 0.0,
+  "residual_sugar": 1.9,
+  "chlorides": 0.076,
+  "free_sulfur_dioxide": 11.0,
+  "total_sulfur_dioxide": 34.0,
+  "density": 0.9978,
+  "pH": 3.51,
+  "sulphates": 0.56,
+  "alcohol": 9.4
+}
+```
+
+**Response**: HTML page with predicted wine quality
+
+## Configuration
+
+### config.yaml
+Defines paths and configurations for all pipeline stages:
+- `artifacts_root`: Base directory for outputs
+- `data_ingestion`: Source URL and data paths
+- `data_validation`: Validation file paths
+- `data_transformation`: Transformation settings
+- `model_trainer`: Training data and model paths
+- `model_evaluation`: Evaluation metrics paths
+
+### params.yaml
+Model hyperparameters:
+```yaml
+ElasticNet:
+  alpha: 0.2        # Regularization strength
+  l1_ratio: 0.1     # L1/L2 penalty ratio
+```
+
+### schema.yaml
+Data schema definition:
+- Column names and data types
+- Target column specification
+- Used for validation in pipeline stage 2
+
+## Development Workflow
+
+When adding new features or modifying the pipeline, follow this sequence:
+
+1. **Update Configuration Files**
+   - Modify `config.yaml` for new paths/settings
+   - Update `schema.yaml` if data structure changes
+   - Adjust `params.yaml` for hyperparameter tuning
+
+2. **Define Configuration Entities**
+   - Update `src/datascience/entity/config_entity.py`
+   - Add dataclasses for new configurations
+
+3. **Update Configuration Manager**
+   - Modify `src/datascience/config/configuration.py`
+   - Add methods to read new configurations
+
+4. **Implement Components**
+   - Create/update files in `src/datascience/components/`
+   - Implement core logic for new features
+
+5. **Create Pipeline**
+   - Add/update pipeline in `src/datascience/pipeline/`
+   - Integrate new components
+
+6. **Update Main Orchestrator**
+   - Modify `main.py` to include new pipeline stages
+
+7. **Test in Research Notebooks**
+   - Experiment in `research/` directory
+   - Validate changes before production
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
